@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>QuickBlur — Instant Screenshot Privacy Tool</title>
 
-  <!-- PASTE YOUR ORIGINAL <link rel="icon" ...> LINE FROM YOUR FIRST index.html HERE -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Crect x='9' y='9' width='14' height='14' rx='2' fill='none' stroke='%23ffffff' stroke-width='2.5'/%3E%3C/svg%3E" />
 
   <style>
     * {
@@ -38,6 +38,20 @@
       font-size: 28px;
       font-weight: 700;
       margin-bottom: 6px;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 600;
+      flex-shrink: 0;
     }
 
     .subtitle {
@@ -172,7 +186,7 @@
   <div class="container">
     <header class="header">
       <div class="brand">
-        <!-- PASTE YOUR ORIGINAL LOGO ELEMENT (<img> / <svg> / icon) FROM YOUR FIRST index.html HERE -->
+        <span class="brand-icon" aria-hidden="true">▣</span>
         <span>QuickBlur</span>
       </div>
       <p class="subtitle">Upload or paste a screenshot, drag to hide sensitive info, and download safely.</p>
