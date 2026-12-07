@@ -60,27 +60,6 @@
       font-size: 14px;
     }
 
-    /* Dashed Drop Box above Upload */
-    .drop-box {
-      border: 2px dashed #334155;
-      background: #111827;
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 14px;
-      text-align: center;
-      color: #94a3b8;
-      font-size: 14px;
-      cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease;
-    }
-
-    .drop-box:hover,
-    .drop-box.dragover {
-      border-color: #2563eb;
-      background: #141e33;
-      color: #f1f5f9;
-    }
-
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -172,9 +151,10 @@
       color: #ffffff;
     }
 
+    /* Big Dotted Box */
     .canvas-stage {
       background: #111827;
-      border: 1px solid #1f2937;
+      border: 2px dashed #334155;
       border-radius: 12px;
       padding: 16px;
       min-height: 460px;
@@ -182,12 +162,24 @@
       align-items: center;
       justify-content: center;
       overflow: auto;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .canvas-stage.dragover {
+      border-color: #2563eb;
+      background: #141e33;
+    }
+
+    .canvas-stage.has-image {
+      border-style: solid;
+      border-color: #1f2937;
     }
 
     .placeholder-text {
       color: #64748b;
       font-size: 14px;
       text-align: center;
+      cursor: pointer;
     }
 
     canvas {
@@ -219,10 +211,6 @@
       <p class="subtitle">Upload or paste a screenshot, drag to hide sensitive info, and download safely.</p>
     </header>
 
-    <div id="dropBox" class="drop-box" role="button" tabindex="0">
-      Drag and drop an image here, or click to select a file
-    </div>
-
     <div class="toolbar">
       <label for="uploadInput" class="btn">Upload Image</label>
       <input type="file" id="uploadInput" accept="image/*" hidden />
@@ -248,7 +236,7 @@
       </div>
     </div>
 
-    <main class="canvas-stage">
+    <main id="canvasStage" class="canvas-stage">
       <p id="placeholderText" class="placeholder-text">
         Upload an image or press <strong>Ctrl+V / Cmd+V</strong> to paste a screenshot.
       </p>
@@ -257,7 +245,7 @@
   </div>
 
   <script>
-    const dropBox = document.getElementById("dropBox");
+    const canvasStage = document.getElementById("canvasStage");
     const uploadInput = document.getElementById("uploadInput");
     const modeSelect = document.getElementById("modeSelect");
     const undoBtn = document.getElementById("undoBtn");
@@ -286,6 +274,7 @@
       historyStack = [ctx.getImageData(0, 0, canvas.width, canvas.height)];
       placeholderText.style.display = "none";
       canvas.classList.add("active");
+      canvasStage.classList.add("has-image");
     }
 
     function handleFileSelection(file) {
@@ -299,26 +288,22 @@
       reader.readAsDataURL(file);
     }
 
-    dropBox.addEventListener("click", () => uploadInput.click());
-    dropBox.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        uploadInput.click();
-      }
-    });
+    placeholderText.addEventListener("click", () => uploadInput.click());
 
-    dropBox.addEventListener("dragover", (e) => {
+    canvasStage.addEventListener("dragover", (e) => {
+      if (originalImage) return;
       e.preventDefault();
-      dropBox.classList.add("dragover");
+      canvasStage.classList.add("dragover");
     });
 
-    dropBox.addEventListener("dragleave", () => {
-      dropBox.classList.remove("dragover");
+    canvasStage.addEventListener("dragleave", () => {
+      canvasStage.classList.remove("dragover");
     });
 
-    dropBox.addEventListener("drop", (e) => {
+    canvasStage.addEventListener("drop", (e) => {
+      if (originalImage) return;
       e.preventDefault();
-      dropBox.classList.remove("dragover");
+      canvasStage.classList.remove("dragover");
       const file = e.dataTransfer?.files?.[0];
       handleFileSelection(file);
     });
