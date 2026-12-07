@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickBlur — Instant Screenshot Privacy Tool</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>QuickBlur</h1>
+      <p>Upload or paste a screenshot, drag to hide sensitive info, and download safely.</p>
+    </header>
+
+    <div class="toolbar">
+      <label class="btn upload-btn">
+        Upload Image
+        <input type="file" id="imageInput" accept="image/*" hidden />
+      </label>
+
+      <select id="modeSelect">
+        <option value="blur">Blur Mode</option>
+        <option value="blackout">Blackout Box</option>
+      </select>
+
+      <button id="undoBtn" class="btn secondary" disabled>Undo</button>
+      <button id="resetBtn" class="btn secondary" disabled>Reset</button>
+      <button id="downloadBtn" class="btn primary" disabled>Download PNG</button>
+    </div>
+
+    <div class="canvas-wrapper" id="dropZone">
+      <p id="placeholder">Drop an image here, click "Upload Image", or press Ctrl+V</p>
+      <canvas id="canvas"></canvas>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
