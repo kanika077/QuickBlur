@@ -4,45 +4,504 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>QuickBlur — Instant Screenshot Privacy Tool</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7' fill='%232563EB'/%3E%3Crect x='7' y='7' width='14' height='14' rx='3' fill='%23FFFFFF' fill-opacity='0.9'/%3E%3Ccircle cx='14' cy='14' r='3' fill='%232563EB'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="style.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #0b0f17;
+      color: #f1f5f9;
+      min-height: 100vh;
+      padding: 28px 20px 60px;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    .header {
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: #2563eb;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+
+    .subtitle {
+      color: #94a3b8;
+      font-size: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #273549;
+      border-color: #475569;
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+    }
+
+    select.btn {
+      appearance: none;
+      padding-right: 28px;
+      background-image: linear-gradient(45deg, transparent 50%, #cbd5e1 50%),
+                        linear-gradient(135deg, #cbd5e1 50%, transparent 50%);
+      background-position: calc(100% - 15px) calc(50% - 2px),
+                           calc(100% - 10px) calc(50% - 2px);
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+
+    /* Download Dropdown */
+    .download-dropdown {
+      position: relative;
+      display: inline-block;
+    }
+
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 195px;
+      padding: 6px 0;
+      list-style: none;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      z-index: 100;
+    }
+
+    .dropdown-menu.open {
+      display: block;
+    }
+
+    .dropdown-menu li button {
+      width: 100%;
+      padding: 10px 14px;
+      background: transparent;
+      border: none;
+      color: #f8fafc;
+      font-size: 14px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .dropdown-menu li button:hover {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .canvas-stage {
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 12px;
+      padding: 16px;
+      min-height: 460px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+    }
+
+    .placeholder-text {
+      color: #64748b;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    canvas {
+      max-width: 100%;
+      height: auto;
+      display: none;
+      cursor: crosshair;
+      border-radius: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    canvas.active {
+      display: block;
+    }
+  </style>
 </head>
 <body>
-  <div class="app">
-    <header>
-      <div class="brand" style="display: flex; align-items: center; gap: 10px;">
-        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <rect width="28" height="28" rx="7" fill="#2563EB" />
-          <rect x="7" y="7" width="14" height="14" rx="3" fill="#FFFFFF" fill-opacity="0.9" />
-          <circle cx="14" cy="14" r="3" fill="#2563EB" />
-        </svg>
-        <h1>QuickBlur</h1>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-icon">▣</span>
+        <span>QuickBlur</span>
       </div>
-      <p>Upload or paste a screenshot, drag to hide sensitive info, and download safely.</p>
+      <p class="subtitle">Upload or paste a screenshot, drag to hide sensitive info, and download safely.</p>
     </header>
 
     <div class="toolbar">
-      <label class="btn upload-btn">
-        Upload Image
-        <input type="file" id="imageInput" accept="image/*" hidden />
-      </label>
+      <label for="uploadInput" class="btn">Upload Image</label>
+      <input type="file" id="uploadInput" accept="image/*" hidden />
 
-      <select id="modeSelect">
-        <option value="blur">Blur Mode</option>
+      <select id="modeSelect" class="btn" aria-label="Redaction Mode">
         <option value="blackout">Blackout Box</option>
+        <option value="blur">Blur Mode</option>
       </select>
 
-      <button id="undoBtn" class="btn secondary" disabled>Undo</button>
-      <button id="resetBtn" class="btn secondary" disabled>Reset</button>
-      <button id="downloadBtn" class="btn primary" disabled>Download PNG</button>
+      <button type="button" id="undoBtn" class="btn">Undo</button>
+      <button type="button" id="resetBtn" class="btn">Reset</button>
+
+      <!-- Download Dropdown with 3 Options: PNG, PDF, WORD -->
+      <div class="download-dropdown">
+        <button type="button" id="downloadBtn" class="btn btn-primary" aria-expanded="false" aria-haspopup="menu">
+          Download ▾
+        </button>
+        <ul id="downloadMenu" class="dropdown-menu" role="menu">
+          <li><button type="button" data-format="png">PNG</button></li>
+          <li><button type="button" data-format="pdf">PDF</button></li>
+          <li><button type="button" data-format="word">WORD</button></li>
+        </ul>
+      </div>
     </div>
 
-    <div class="canvas-wrapper" id="dropZone">
-      <p id="placeholder">Drop an image here, click "Upload Image", or press Ctrl+V</p>
+    <main class="canvas-stage">
+      <p id="placeholderText" class="placeholder-text">
+        Upload an image or press <strong>Ctrl+V / Cmd+V</strong> to paste a screenshot.
+      </p>
       <canvas id="canvas"></canvas>
-    </div>
+    </main>
   </div>
 
-  <script src="script.js"></script>
+  <script>
+    const uploadInput = document.getElementById("uploadInput");
+    const modeSelect = document.getElementById("modeSelect");
+    const undoBtn = document.getElementById("undoBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const downloadMenu = document.getElementById("downloadMenu");
+    const placeholderText = document.getElementById("placeholderText");
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    let originalImage = null;
+    let historyStack = [];
+    let isDrawing = false;
+    let startX = 0;
+    let startY = 0;
+    let currentX = 0;
+    let currentY = 0;
+
+    function loadImageToCanvas(img) {
+      originalImage = img;
+      canvas.width = img.naturalWidth || img.width;
+      canvas.height = img.naturalHeight || img.height;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      historyStack = [ctx.getImageData(0, 0, canvas.width, canvas.height)];
+      placeholderText.style.display = "none";
+      canvas.classList.add("active");
+    }
+
+    uploadInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => loadImageToCanvas(img);
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    window.addEventListener("paste", (e) => {
+      const items = e.clipboardData?.items || [];
+      for (const item of items) {
+        if (item.type.startsWith("image/")) {
+          const blob = item.getAsFile();
+          const img = new Image();
+          img.onload = () => loadImageToCanvas(img);
+          img.src = URL.createObjectURL(blob);
+          break;
+        }
+      }
+    });
+
+    function getCanvasCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      return {
+        x: (e.clientX - rect.left) * scaleX,
+        y: (e.clientY - rect.top) * scaleY,
+      };
+    }
+
+    function applyRedaction(x1, y1, x2, y2, mode) {
+      const rx = Math.min(x1, x2);
+      const ry = Math.min(y1, y2);
+      const rw = Math.abs(x2 - x1);
+      const rh = Math.abs(y2 - y1);
+      if (rw < 2 || rh < 2) return;
+
+      if (mode === "blackout") {
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(rx, ry, rw, rh);
+      } else if (mode === "blur") {
+        const tempCanvas = document.createElement("canvas");
+        tempCanvas.width = rw;
+        tempCanvas.height = rh;
+        const tctx = tempCanvas.getContext("2d");
+        tctx.filter = "blur(14px)";
+        tctx.drawImage(canvas, rx, ry, rw, rh, 0, 0, rw, rh);
+        ctx.drawImage(tempCanvas, rx, ry);
+      }
+    }
+
+    canvas.addEventListener("mousedown", (e) => {
+      if (!originalImage) return;
+      const pos = getCanvasCoords(e);
+      isDrawing = true;
+      startX = currentX = pos.x;
+      startY = currentY = pos.y;
+    });
+
+    canvas.addEventListener("mousemove", (e) => {
+      if (!isDrawing) return;
+      const pos = getCanvasCoords(e);
+      currentX = pos.x;
+      currentY = pos.y;
+
+      const latestSnapshot = historyStack[historyStack.length - 1];
+      if (latestSnapshot) {
+        ctx.putImageData(latestSnapshot, 0, 0);
+      }
+
+      const rx = Math.min(startX, currentX);
+      const ry = Math.min(startY, currentY);
+      const rw = Math.abs(currentX - startX);
+      const rh = Math.abs(currentY - startY);
+
+      ctx.save();
+      ctx.strokeStyle = "#3b82f6";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 4]);
+      ctx.strokeRect(rx, ry, rw, rh);
+      ctx.restore();
+    });
+
+    window.addEventListener("mouseup", () => {
+      if (!isDrawing) return;
+      isDrawing = false;
+
+      const latestSnapshot = historyStack[historyStack.length - 1];
+      if (latestSnapshot) {
+        ctx.putImageData(latestSnapshot, 0, 0);
+      }
+
+      applyRedaction(startX, startY, currentX, currentY, modeSelect.value);
+      historyStack.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+    });
+
+    undoBtn.addEventListener("click", () => {
+      if (historyStack.length > 1) {
+        historyStack.pop();
+        ctx.putImageData(historyStack[historyStack.length - 1], 0, 0);
+      }
+    });
+
+    resetBtn.addEventListener("click", () => {
+      if (!originalImage) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(originalImage, 0, 0, canvas.width, canvas.height);
+      historyStack = [ctx.getImageData(0, 0, canvas.width, canvas.height)];
+    });
+
+    // Dropdown toggle
+    downloadBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = downloadMenu.classList.toggle("open");
+      downloadBtn.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    document.addEventListener("click", () => {
+      downloadMenu.classList.remove("open");
+      downloadBtn.setAttribute("aria-expanded", "false");
+    });
+
+    // Download 3 formats: PNG, PDF, WORD
+    downloadMenu.addEventListener("click", (e) => {
+      const item = e.target.closest("button[data-format]");
+      if (!item) return;
+
+      downloadMenu.classList.remove("open");
+      downloadBtn.setAttribute("aria-expanded", "false");
+
+      if (!originalImage) {
+        alert("Please upload or paste an image first.");
+        return;
+      }
+
+      const format = item.dataset.format;
+      if (format === "png") {
+        exportAsPNG();
+      } else if (format === "pdf") {
+        exportAsPDF();
+      } else if (format === "word") {
+        exportAsWord();
+      }
+    });
+
+    function exportAsPNG() {
+      const link = document.createElement("a");
+      link.download = "quickblur-screenshot.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    function exportAsWord() {
+      const dataUrl = canvas.toDataURL("image/png");
+      const docHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:w="urn:schemas-microsoft-com:office:word"
+              xmlns="http://www.w3.org/TR/REC-html40">
+          <head><meta charset="utf-8"><title>QuickBlur Export</title></head>
+          <body>
+            <p><img src="${dataUrl}" style="max-width:100%;height:auto;" /></p>
+          </body>
+        </html>
+      `;
+      const blob = new Blob(["\ufeff", docHtml], {
+        type: "application/msword;charset=utf-8",
+      });
+      triggerDownload(blob, "quickblur-screenshot.doc");
+    }
+
+    function exportAsPDF() {
+      const tempCanvas = document.createElement("canvas");
+      tempCanvas.width = canvas.width;
+      tempCanvas.height = canvas.height;
+      const tctx = tempCanvas.getContext("2d");
+      tctx.fillStyle = "#ffffff";
+      tctx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+      tctx.drawImage(canvas, 0, 0);
+
+      const jpgDataUrl = tempCanvas.toDataURL("image/jpeg", 0.92);
+      const jpgBin = atob(jpgDataUrl.split(",")[1]);
+      const imgLen = jpgBin.length;
+
+      const pageW = Math.max(200, Math.min(1200, canvas.width * 0.75));
+      const pageH = Math.max(200, Math.min(1600, canvas.height * 0.75));
+
+      const encoder = new TextEncoder();
+      const parts = [];
+      const offsets = [0];
+      let offset = 0;
+
+      function pushStr(s) {
+        const b = encoder.encode(s);
+        parts.push(b);
+        offset += b.length;
+      }
+
+      function pushBytes(b) {
+        parts.push(b);
+        offset += b.length;
+      }
+
+      pushStr("%PDF-1.4\n");
+
+      offsets.push(offset);
+      pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+
+      offsets.push(offset);
+      pushStr("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+
+      offsets.push(offset);
+      pushStr(
+        `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW.toFixed(2)} ${pageH.toFixed(2)}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`
+      );
+
+      offsets.push(offset);
+      pushStr(
+        `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgLen} >>\nstream\n`
+      );
+      const imgBytes = new Uint8Array(imgLen);
+      for (let i = 0; i < imgLen; i++) imgBytes[i] = jpgBin.charCodeAt(i);
+      pushBytes(imgBytes);
+      pushStr("\nendstream\nendobj\n");
+
+      const streamCmd = `q ${pageW.toFixed(2)} 0 0 ${pageH.toFixed(2)} 0 0 cm /Im0 Do Q`;
+      offsets.push(offset);
+      pushStr(`5 0 obj\n<< /Length ${streamCmd.length} >>\nstream\n${streamCmd}\nendstream\nendobj\n`);
+
+      const xrefStart = offset;
+      pushStr("xref\n0 6\n0000000000 65535 f \n");
+      for (let i = 1; i <= 5; i++) {
+        pushStr(`${String(offsets[i]).padStart(10, "0")} 00000 n \n`);
+      }
+      pushStr(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+
+      const pdfBlob = new Blob(parts, { type: "application/pdf" });
+      triggerDownload(pdfBlob, "quickblur-screenshot.pdf");
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+  </script>
 </body>
 </html>
